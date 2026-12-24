@@ -95,6 +95,37 @@
     }
   },
   {
+    "slug": "bw-sahara-sky",
+    "title": "B&W Sahara Sky",
+    "desc": "Website for a desert hotel in Egypt's Western Desert, in English, Arabic (full RTL) and Chinese. Rooms, experiences, travel guides, a filterable photo gallery, an interactive 3D dome, and a stay planner that prepares the details to confirm with the hotel.",
+    "tech": [
+      "JavaScript (ES Modules)",
+      "Three.js",
+      "HTML5",
+      "CSS3",
+      "Node.js",
+      "Playwright",
+      "Sharp",
+      "Vercel"
+    ],
+    "accent": "#c08a4e",
+    "github": "https://github.com/ahmedseyam01/hotel",
+    "live": "https://hotel-red-eight.vercel.app",
+    "image": "/projects/bw-sahara-sky.webp",
+    "featured": true,
+    "caseStudy": {
+      "problem": "A desert hotel sells a place, so its site needs large photos and a 3D view of the domes. It also has to open quickly on a phone and read naturally in three languages, one of them right to left.",
+      "solution": "I built it in plain JavaScript with a small Node.js build instead of a framework. Every page is pre-rendered in each language, so the content is in the HTML before any script runs, and the heavy 3D code stays out of the first load.",
+      "highlights": [
+        "38 pages are pre-rendered in English, Arabic and Chinese, which gives 114 ready HTML pages.",
+        "Three.js is imported only when the 3D dome comes near the screen, and one scene is reused as visitors move between pages.",
+        "The build makes responsive WebP images and gives files hashed names so browsers can cache them safely.",
+        "The chosen dates, guests and room carry through each step of the stay planner. The hotel then confirms the booking by phone or WhatsApp.",
+        "Browser tests cover the pages, the 3D model and the SEO tags."
+      ]
+    }
+  },
+  {
     "slug": "ps5-hub",
     "title": "PS5 Hub",
     "desc": "Gaming lounge website with game detail modals, a menu cart, table reservation form, animated stat counters, 3D tilt cards, a canvas particle background, and a light / dark theme toggle.",
