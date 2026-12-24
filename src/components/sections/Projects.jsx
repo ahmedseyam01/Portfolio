@@ -1,14 +1,12 @@
 "use client";
 
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
-import { ExternalLink } from "lucide-react";
-import initialProjects from "@/data/projects.json";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef } from "react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { GithubIcon } from "@/components/Icons";
 import TypewriterHeading from "@/components/TypewriterHeading";
-
-const GithubIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
-);
 
 function ProjectCard({ project, index }) {
   const cardRef = useRef(null);
@@ -40,9 +38,6 @@ function ProjectCard({ project, index }) {
 
   const background = useMotionTemplate`radial-gradient(450px circle at ${mouseX}px ${mouseY}px, ${project.accent}10, transparent 80%)`;
 
-  const hasGithub = project.github && project.github !== "#";
-  const hasLive = project.live && project.live !== "#";
-
   return <>
     <motion.article
       ref={cardRef}
@@ -66,16 +61,23 @@ function ProjectCard({ project, index }) {
       <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
       <div className="relative z-10 flex-1 flex flex-col">
-        <div className="flex justify-between items-start mb-8">
-          <div className="flex flex-col">
-            <span className="text-4xl font-black opacity-10 group-hover:opacity-40 transition-all duration-300 transform group-hover:-translate-y-1" style={{ color: project.accent }}>
-              {project.title.charAt(0)}
-            </span>
-            <div className="w-6 h-[2px] mt-2 rounded-full" style={{ backgroundColor: project.accent }} />
+        {project.image ? (
+          <div className="relative aspect-[16/10] -mx-8 -mt-8 mb-6 overflow-hidden border-b border-white/10">
+            <Image
+              src={project.image}
+              alt={`Screenshot of ${project.title}`}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 600px"
+              className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            />
           </div>
+        ) : null}
 
-          <div className="flex gap-3">
-            {hasGithub && (
+        <div className="flex justify-between items-center gap-4 mb-4">
+          <h3 className="text-2xl font-bold text-white tracking-tight">{project.title}</h3>
+
+          <div className="flex gap-3 shrink-0">
+            {project.github && (
               <motion.a
                 whileHover={{ scale: 1.12, y: -2 }}
                 whileTap={{ scale: 0.95 }}
@@ -88,11 +90,11 @@ function ProjectCard({ project, index }) {
                 <GithubIcon />
               </motion.a>
             )}
-            {hasLive && (
+            {project.live && (
               <motion.a
                 whileHover={{ scale: 1.12, y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                href={project.live.startsWith('http') ? project.live : `https://${project.live}`}
+                href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${project.title} Live Demo`}
@@ -103,10 +105,6 @@ function ProjectCard({ project, index }) {
             )}
           </div>
         </div>
-
-        <h3 className="text-2xl font-bold text-white mb-3 tracking-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-white/60 transition-all">
-          {project.title}
-        </h3>
 
         <p className="text-[#9ca3af] text-sm leading-relaxed mb-8 flex-1 group-hover:text-[#d1d5db] transition-colors">
           {project.desc}
@@ -123,24 +121,24 @@ function ProjectCard({ project, index }) {
             </motion.span>
           ))}
         </div>
+
+        {project.caseStudy && (
+          <Link
+            href={`/projects/${project.slug}`}
+            className="mt-6 inline-flex items-center gap-2 min-h-11 w-fit text-sm font-bold text-white hover:text-[#C800DF] transition-colors"
+          >
+            Read case study<span className="sr-only">: {project.title}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </motion.article>
   </>;
 }
 
-export default function Projects() {
-  const [projectsList, setProjectsList] = useState(initialProjects);
-
-  useEffect(() => {
-    fetch('/api/projects', { cache: 'no-store' })
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setProjectsList(data);
-        }
-      })
-      .catch(err => console.error("Failed to load projects from API", err));
-  }, []);
+export default function Projects({ projects }) {
+  const featured = projects.filter((p) => p.featured);
+  const others = projects.filter((p) => !p.featured);
 
   return <>
     <section id="projects" className="py-24">
@@ -158,9 +156,16 @@ export default function Projects() {
           <TypewriterHeading text="Featured" gradientText="Projects" className="text-4xl md:text-6xl font-black text-white tracking-tighter" />
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projectsList.map((project, i) => (
-            <ProjectCard key={project.title} project={project} index={i} />
+        {featured.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+            {featured.map((project, i) => (
+              <ProjectCard key={project.slug} project={project} index={i} />
+            ))}
+          </div>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {others.map((project, i) => (
+            <ProjectCard key={project.slug} project={project} index={i} />
           ))}
         </div>
       </div>

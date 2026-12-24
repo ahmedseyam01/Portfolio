@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { 
@@ -7,12 +8,15 @@ import {
   FolderGit2, 
   Code2, 
   MessageSquare, 
-  LogOut 
+  LogOut,
+  Menu,
+  X
 } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
 
   const navItems = [
     { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
@@ -32,7 +36,22 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 h-screen bg-[#0a0a0a] border-r border-white/5 flex flex-col fixed left-0 top-0">
+    <>
+    <button
+      type="button"
+      onClick={() => setOpen(!open)}
+      aria-expanded={open}
+      aria-controls="admin-sidebar"
+      aria-label={open ? "Close menu" : "Open menu"}
+      className="lg:hidden fixed top-4 right-4 z-50 w-11 h-11 flex items-center justify-center rounded-xl bg-[#0a0a0a] border border-white/10 text-white"
+    >
+      {open ? <X size={22} /> : <Menu size={22} />}
+    </button>
+    {open && <div className="lg:hidden fixed inset-0 z-30 bg-black/60" onClick={() => setOpen(false)} aria-hidden="true" />}
+    <aside
+      id="admin-sidebar"
+      className={`w-64 h-dvh bg-[#0a0a0a] border-r border-white/5 flex-col fixed left-0 top-0 z-40 lg:flex ${open ? "flex" : "hidden"}`}
+    >
       <div className="h-20 flex items-center px-8 border-b border-white/5">
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#C800DF] to-[#E60076]" />
@@ -51,6 +70,8 @@ export default function Sidebar() {
             <Link
               key={item.name}
               href={item.href}
+              onClick={() => setOpen(false)}
+              aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${
                 isActive 
                   ? "bg-[#C800DF]/10 text-[#C800DF] border border-[#C800DF]/20" 
@@ -74,5 +95,6 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

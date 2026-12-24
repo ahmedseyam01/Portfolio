@@ -1,25 +1,13 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
+import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 
+// Sends visitors without a valid session to the login page. The API routes
+// check the session on their own, see src/lib/api.js.
 export function proxy(req) {
-  const url = req.nextUrl;
-
-  // Protect all /dashboard routes
-  if (url.pathname.startsWith('/dashboard')) {
-    const session = req.cookies.get('admin_session')?.value;
-    
-    // Check if the cookie exists and has the correct value
-    if (session === 'authenticated') {
-      return NextResponse.next();
-    }
-    
-    // Redirect to custom login page if not authenticated
-    url.pathname = '/login';
-    return NextResponse.redirect(url);
-  }
-
-  return NextResponse.next();
+  if (verifySession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
+  return NextResponse.redirect(new URL("/login", req.url));
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*'],
+  matcher: ["/dashboard/:path*"],
 };

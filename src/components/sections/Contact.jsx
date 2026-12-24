@@ -1,22 +1,26 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Mail, MessageSquare, Phone, CheckCircle2, Loader2 } from "lucide-react";
 import { siteConfig } from "@/data/config";
 import { GithubIcon, LinkedinIcon } from "@/components/Icons";
 import GlassCard from "@/components/GlassCard";
 import TypewriterHeading from "@/components/TypewriterHeading";
 
+const emptyForm = { name: "", email: "", message: "", website: "" };
+
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [formData, setFormData] = useState(emptyForm);
   const [status, setStatus] = useState("idle"); // idle, loading, success, error
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
 
     setStatus("loading");
+    setError("");
 
     try {
       const res = await fetch('/api/messages', {
@@ -27,15 +31,16 @@ export default function Contact() {
 
       if (res.ok) {
         setStatus("success");
-        setFormData({ name: "", email: "", message: "" });
-        setTimeout(() => setStatus("idle"), 3000);
+        setFormData(emptyForm);
+        setTimeout(() => setStatus("idle"), 5000);
       } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Something went wrong. Please try again.");
         setStatus("error");
-        setTimeout(() => setStatus("idle"), 3000);
       }
-    } catch (error) {
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
       setStatus("error");
-      setTimeout(() => setStatus("idle"), 3000);
     }
   };
 
@@ -71,7 +76,7 @@ export default function Contact() {
                     <Mail size={24} />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#6b7280] font-bold uppercase tracking-widest mb-1">Email Address</p>
+                    <p className="text-[10px] text-[#9ca3af] font-bold uppercase tracking-widest mb-1">Email Address</p>
                     <p className="text-white font-medium group-hover/link:text-[#C800DF] transition-colors">{siteConfig.email}</p>
                   </div>
                 </a>
@@ -81,7 +86,7 @@ export default function Contact() {
                     <Phone size={24} />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#6b7280] font-bold uppercase tracking-widest mb-1">Phone Number</p>
+                    <p className="text-[10px] text-[#9ca3af] font-bold uppercase tracking-widest mb-1">Phone Number</p>
                     <p className="text-white font-medium group-hover/link:text-[#C800DF] transition-colors">{siteConfig.phone}</p>
                   </div>
                 </a>
@@ -97,6 +102,7 @@ export default function Contact() {
                     ].map((s) => (
                       <a
                         key={s.label}
+                        aria-label={s.label}
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -129,10 +135,14 @@ export default function Contact() {
               <form className="flex flex-col h-full" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 mb-8">
                   <div className="flex flex-col gap-3">
-                    <label className="text-[10px] font-bold text-[#6b7280] uppercase tracking-[0.2em] ml-1">Full Name</label>
+                    <label htmlFor="contact-name" className="text-[10px] font-bold text-[#9ca3af] uppercase tracking-[0.2em] ml-1">Full Name</label>
                     <input
                       required
                       type="text"
+                      id="contact-name"
+                      name="name"
+                      maxLength={100}
+                      autoComplete="name"
                       value={formData.name}
                       onChange={e => setFormData({ ...formData, name: e.target.value })}
                       className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 text-white focus:outline-none focus:border-[#C800DF]/50 focus:bg-white/[0.07] transition-all duration-300"
@@ -140,10 +150,14 @@ export default function Contact() {
                     />
                   </div>
                   <div className="flex flex-col gap-3">
-                    <label className="text-[10px] font-bold text-[#6b7280] uppercase tracking-[0.2em] ml-1">Email Address</label>
+                    <label htmlFor="contact-email" className="text-[10px] font-bold text-[#9ca3af] uppercase tracking-[0.2em] ml-1">Email Address</label>
                     <input
                       required
                       type="email"
+                      id="contact-email"
+                      name="email"
+                      maxLength={200}
+                      autoComplete="email"
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
                       className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 text-white focus:outline-none focus:border-[#C800DF]/50 focus:bg-white/[0.07] transition-all duration-300"
@@ -151,10 +165,13 @@ export default function Contact() {
                     />
                   </div>
                   <div className="flex flex-col gap-3 md:col-span-2">
-                    <label className="text-[10px] font-bold text-[#6b7280] uppercase tracking-[0.2em] ml-1">Your Message</label>
+                    <label htmlFor="contact-message" className="text-[10px] font-bold text-[#9ca3af] uppercase tracking-[0.2em] ml-1">Your Message</label>
                     <textarea
                       required
                       rows={5}
+                      id="contact-message"
+                      name="message"
+                      maxLength={5000}
                       value={formData.message}
                       onChange={e => setFormData({ ...formData, message: e.target.value })}
                       className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 text-white focus:outline-none focus:border-[#C800DF]/50 focus:bg-white/[0.07] transition-all duration-300 resize-none flex-1"
@@ -162,6 +179,24 @@ export default function Contact() {
                     ></textarea>
                   </div>
                 </div>
+
+                {/* Hidden from people; bots that fill it in are ignored */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.website}
+                    onChange={e => setFormData({ ...formData, website: e.target.value })}
+                  />
+                </div>
+
+                <p role="status" className={status === "error" ? "mb-4 text-sm text-red-400" : "sr-only"}>
+                  {status === "error" && error}
+                  {status === "success" && "Your message was sent."}
+                </p>
 
                 <button
                   disabled={status === 'loading'}
@@ -175,7 +210,7 @@ export default function Contact() {
                     {status === 'idle' && "Send Message"}
                     {status === 'loading' && "Sending..."}
                     {status === 'success' && "Sent Successfully!"}
-                    {status === 'error' && "Error! Try Again"}
+                    {status === 'error' && "Try Again"}
                   </span>
                 </button>
               </form>

@@ -1,5 +1,6 @@
 [
   {
+    "slug": "cartivo",
     "title": "E-Commerce (Cartivo)",
     "desc": "Mobile-first bilingual (Arabic / English, full RTL) storefront with search, filters and sorting kept in the URL, cart, optimistic wishlist, and checkout by Stripe card or cash on delivery. Secure NextAuth sessions, Server Actions for every mutation, ISR-cached pages, and SEO with sitemap and product structured data.",
     "tech": [
@@ -15,9 +16,23 @@
     ],
     "accent": "#C800DF",
     "github": "https://github.com/ahmedseyam01/Cartivo",
-    "live": "https://cartivo-coral.vercel.app"
+    "live": "https://cartivo-coral.vercel.app",
+    "image": "/projects/cartivo.webp",
+    "featured": true,
+    "caseStudy": {
+      "problem": "A store for Arabic and English shoppers has to feel native in both directions, stay fast on phones, and keep the customer's session safe while talking to a separate REST API.",
+      "solution": "I built Cartivo on the Next.js App Router. Public pages are cached and pre-rendered per language, while every cart, wishlist and checkout change goes through a Server Action, so the browser never calls the API directly.",
+      "highlights": [
+        "The access token stays in an encrypted NextAuth cookie and is only read on the server.",
+        "The language is stored in a cookie and middleware rewrites the URL, so links stay clean in both languages and pages can still be cached.",
+        "Arabic text is type-checked: adding a string in English makes TypeScript ask for the Arabic one.",
+        "Search, filters and sorting run on the server over the cached catalog and live in the URL, so results can be shared.",
+        "Checkout supports Stripe cards and cash on delivery, with saved addresses."
+      ]
+    }
   },
   {
+    "slug": "socialix",
     "title": "Socialix",
     "desc": "Social network app with a cached post feed, post composer with images and emoji, nested comments and replies, likes, saved posts, notifications, user suggestions, and profile settings. Protected routes, light / dark theme, and unit-tested API helpers.",
     "tech": [
@@ -33,9 +48,23 @@
     ],
     "accent": "#E60076",
     "github": "https://github.com/ahmedseyam01/Socialix",
-    "live": "https://socialix-zeta.vercel.app"
+    "live": "https://socialix-zeta.vercel.app",
+    "image": "/projects/socialix.webp",
+    "featured": true,
+    "caseStudy": {
+      "problem": "A social feed has many small interactions, such as posting, liking, replying and saving, and each one has to feel quick without reloading everything around it.",
+      "solution": "Socialix is a React 19 single-page app with a cached feed, protected routes and a post composer that supports images and emoji.",
+      "highlights": [
+        "Nested comments and replies, likes and saved posts.",
+        "Notifications, user suggestions and profile settings.",
+        "Forms use React Hook Form with Zod validation.",
+        "The API helpers are covered by Vitest unit tests.",
+        "Light and dark themes built with HeroUI and Tailwind CSS."
+      ]
+    }
   },
   {
+    "slug": "limby-fit",
     "title": "Limby Fit",
     "desc": "Nutrition coaching platform for coaches and trainees: manage trainees, generate diet plans from a food database, track progress with charts, and export plans as PDF. Separate coach and trainee portals with Firebase cloud sync, Arabic UI, and installable PWA manifest.",
     "tech": [
@@ -50,9 +79,23 @@
     ],
     "accent": "#00b074",
     "github": "https://github.com/ahmedseyam01/Limpy-Fit",
-    "live": "https://limpy-fit.vercel.app"
+    "live": "https://limpy-fit.vercel.app",
+    "image": "/projects/limby-fit.webp",
+    "featured": true,
+    "caseStudy": {
+      "problem": "A coach needs to manage many trainees and weekly plans from any device, and trainees need a simple place to see their plan and log their weight. An old or offline device must never wipe newer data.",
+      "solution": "Limby Fit has a coach admin and a separate trainee portal over one synced data store. Edits are saved on the device first, then uploaded and merged by last edit time.",
+      "highlights": [
+        "Data merges per trainee and per plan, so a device with an old cache cannot overwrite what others saved.",
+        "Edits made offline upload when the connection returns, and failed uploads retry.",
+        "The server checks every request: trainees can only see and edit their own data.",
+        "Stored data is encrypted on the server.",
+        "Diet plans are built from a food database and exported as PDF."
+      ]
+    }
   },
   {
+    "slug": "ps5-hub",
     "title": "PS5 Hub",
     "desc": "Gaming lounge website with game detail modals, a menu cart, table reservation form, animated stat counters, 3D tilt cards, a canvas particle background, and a light / dark theme toggle.",
     "tech": [
@@ -65,9 +108,11 @@
     ],
     "accent": "#0070df",
     "github": "https://github.com/ahmedseyam01/PS5-Hub",
-    "live": "https://ahmedseyam01.github.io/PS5-Hub/"
+    "live": "https://ahmedseyam01.github.io/PS5-Hub/",
+    "image": "/projects/ps5-hub.webp"
   },
   {
+    "slug": "nebula",
     "title": "Nebula Music Player",
     "desc": "Glassmorphism music player with iTunes track search, a persistent library that keeps your own MP3 files in IndexedDB, liked tracks, an animated audio visualizer, and Google sign-in through Firebase.",
     "tech": [
@@ -81,9 +126,11 @@
     ],
     "accent": "#7c00df",
     "github": "https://github.com/ahmedseyam01/Nebula",
-    "live": "https://ahmedseyam01.github.io/Nebula/"
+    "live": "https://ahmedseyam01.github.io/Nebula/",
+    "image": "/projects/nebula.webp"
   },
   {
+    "slug": "weather",
     "title": "Weather App",
     "desc": "Weather dashboard that detects your location, shows current conditions and a 3-day forecast with a temperature chart, and pins the city on an interactive map.",
     "tech": [
@@ -97,9 +144,11 @@
     ],
     "accent": "#df7000",
     "github": "https://github.com/ahmedseyam01/Weather",
-    "live": "https://ahmedseyam01.github.io/Weather/"
+    "live": "https://ahmedseyam01.github.io/Weather/",
+    "image": "/projects/weather.webp"
   },
   {
+    "slug": "flowlist",
     "title": "FlowList To-Do",
     "desc": "Task manager with add, edit, and delete, status filters, confetti when you finish tasks, a dark mode, and tasks saved in LocalStorage.",
     "tech": [
@@ -111,6 +160,7 @@
     ],
     "accent": "#10b981",
     "github": "https://github.com/ahmedseyam01/ToDoList",
-    "live": "https://ahmedseyam01.github.io/ToDoList/"
+    "live": "https://ahmedseyam01.github.io/ToDoList/",
+    "image": "/projects/flowlist.webp"
   }
 ]

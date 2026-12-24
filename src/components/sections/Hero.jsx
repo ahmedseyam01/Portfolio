@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useScroll, useTransform, useMotionTemplate, useMotionValue } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { useRef } from "react";
 import { siteConfig } from "@/data/config";
 import { GithubIcon, LinkedinIcon } from "@/components/Icons";
@@ -43,7 +43,8 @@ function AnimatedText({ text, className }) {
   };
 
   return <>
-    <motion.div
+    <motion.span
+      aria-hidden="true"
       style={{ overflow: "hidden", display: "flex", flexWrap: "wrap", perspective: "1000px" }}
       variants={container}
       initial="hidden"
@@ -59,7 +60,7 @@ function AnimatedText({ text, className }) {
           {letter}
         </motion.span>
       ))}
-    </motion.div>
+    </motion.span>
   </>;
 }
 
@@ -68,26 +69,6 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
   const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-
-  // Radial glow logic for the Hero card
-  const cardRef = useRef(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const handleMouseMove = (e) => {
-    if (cardRef.current) {
-      const { left, top } = cardRef.current.getBoundingClientRect();
-      mouseX.set(e.clientX - left);
-      mouseY.set(e.clientY - top);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  const backgroundGlow = useMotionTemplate`radial-gradient(600px circle at ${mouseX}px ${mouseY}px, rgba(200, 0, 223, 0.07), transparent 80%)`;
 
   const [firstName, lastName] = siteConfig.name.split(' ');
 
@@ -121,7 +102,7 @@ export default function Hero() {
                 </motion.div>
               )}
 
-              <div className="flex flex-col gap-1 mb-8">
+              <h1 className="flex flex-col gap-1 mb-8" aria-label={siteConfig.name}>
                 <AnimatedText
                   text={firstName}
                   className="text-5xl md:text-7xl lg:text-8xl font-black text-white tracking-tighter leading-none"
@@ -130,7 +111,7 @@ export default function Hero() {
                   text={lastName}
                   className="text-5xl md:text-7xl lg:text-8xl font-black text-gradient tracking-tighter leading-none"
                 />
-              </div>
+              </h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
@@ -138,7 +119,7 @@ export default function Hero() {
                 transition={{ delay: 0.4 }}
                 className="text-lg md:text-xl text-[#9ca3af] max-w-lg leading-relaxed mb-12"
               >
-                <span className="text-white font-bold">{siteConfig.role}</span> graduate. <br className="hidden md:block" /> {siteConfig.description.split(siteConfig.role).join('')}
+                <span className="text-white font-bold">{siteConfig.role}</span> and Computer Science student. <br className="hidden md:block" /> {siteConfig.description}
               </motion.p>
 
               <motion.div
@@ -151,13 +132,18 @@ export default function Hero() {
                   View Projects
                   <ArrowRight size={20} className="group-hover/btn:translate-x-1 transition-transform" />
                 </a>
+                <a href={siteConfig.cv} download className="btn-ghost px-8 py-4 flex items-center gap-3 text-sm font-bold uppercase tracking-widest">
+                  Download CV
+                  <Download size={20} aria-hidden="true" />
+                </a>
                 <div className="flex gap-3">
                   {[
-                    { icon: <GithubIcon size={24} />, href: siteConfig.github },
-                    { icon: <LinkedinIcon size={24} />, href: siteConfig.linkedin },
-                  ].map((s, i) => (
+                    { icon: <GithubIcon size={24} />, href: siteConfig.github, label: "GitHub" },
+                    { icon: <LinkedinIcon size={24} />, href: siteConfig.linkedin, label: "LinkedIn" },
+                  ].map((s) => (
                     <motion.a
-                      key={i}
+                      key={s.label}
+                      aria-label={s.label}
                       href={s.href}
                       target="_blank"
                       rel="noopener noreferrer"

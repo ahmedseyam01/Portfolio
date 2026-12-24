@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Code2, Plus, Trash2 } from "lucide-react";
+import ErrorNote from "@/components/dashboard/ErrorNote";
+import { adminFetch } from "@/components/dashboard/api";
 
 export default function ManageSkills() {
   const [categories, setCategories] = useState([]);
@@ -9,40 +11,41 @@ export default function ManageSkills() {
   const [newSkill, setNewSkill] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("frontend");
 
-  const fetchSkills = async () => {
-    setLoading(true);
-    const res = await fetch('/api/skills');
-    const data = await res.json();
-    setCategories(data);
-    setLoading(false);
-  };
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    // eslint-disable-next-line
-    fetchSkills();
+    adminFetch("/api/skills")
+      .then(setCategories)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
+
+  const save = async (url, options) => {
+    setError("");
+    try {
+      const data = await adminFetch(url, options);
+      setCategories(data.categories);
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
+  };
 
   const handleAddSkill = async (e) => {
     e.preventDefault();
     if (!newSkill.trim()) return;
-
-    await fetch('/api/skills', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: selectedCategory, newSkill: newSkill.trim() })
+    const saved = await save("/api/skills", {
+      method: "POST",
+      body: { id: selectedCategory, newSkill: newSkill.trim() },
     });
-
-    setNewSkill("");
-    fetchSkills();
+    if (saved) setNewSkill("");
   };
 
-  const handleDelete = async (categoryId, skillName) => {
-    if (confirm(`Remove ${skillName}?`)) {
-      await fetch(`/api/skills?id=${categoryId}&skill=${encodeURIComponent(skillName)}`, {
-        method: 'DELETE'
-      });
-      fetchSkills();
-    }
+  const handleDelete = (categoryId, skillName) => {
+    if (!confirm(`Remove ${skillName}?`)) return;
+    const params = new URLSearchParams({ id: categoryId, skill: skillName });
+    save(`/api/skills?${params}`, { method: "DELETE" });
   };
 
   return (
@@ -56,13 +59,16 @@ export default function ManageSkills() {
         </div>
       </div>
 
+      <ErrorNote message={error} />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
           <form onSubmit={handleAddSkill} className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-xl space-y-4 sticky top-6">
             <h2 className="text-xl font-bold text-white mb-4">Add New Skill</h2>
             <div>
-              <label className="block text-sm text-[#9ca3af] mb-1">Category</label>
+              <label htmlFor="skill-category" className="block text-sm text-[#9ca3af] mb-1">Category</label>
               <select 
+                id="skill-category"
                 value={selectedCategory} 
                 onChange={e => setSelectedCategory(e.target.value)} 
                 className="w-full bg-[#0a0a0a] border border-white/10 rounded-lg p-3 text-white focus:border-[#C800DF] outline-none transition-colors"
@@ -73,8 +79,10 @@ export default function ManageSkills() {
               </select>
             </div>
             <div>
-              <label className="block text-sm text-[#9ca3af] mb-1">Skill Name</label>
+              <label htmlFor="skill-name" className="block text-sm text-[#9ca3af] mb-1">Skill Name</label>
               <input 
+                id="skill-name"
+                maxLength={40}
                 required 
                 value={newSkill} 
                 onChange={e => setNewSkill(e.target.value)} 
@@ -103,7 +111,8 @@ export default function ManageSkills() {
                       <span className="text-sm text-white/80">{skill}</span>
                       <button 
                         onClick={() => handleDelete(category.id, skill)}
-                        className="text-[#9ca3af] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                        aria-label={`Remove ${skill}`}
+                        className="p-1 text-[#9ca3af] hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-all"
                       >
                          <Trash2 size={14} />
                       </button>

@@ -1,25 +1,11 @@
 "use client";
 
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import TypewriterHeading from "@/components/TypewriterHeading";
-import initialCategories from "@/data/skills.json";
 
-export default function Skills() {
-  const [categories, setCategories] = useState(initialCategories);
-  const [active, setActive] = useState(initialCategories[0]?.id || "frontend");
-
-  useEffect(() => {
-    fetch('/api/skills', { cache: 'no-store' })
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setCategories(data);
-          setActive((prev) => prev || data[0].id);
-        }
-      })
-      .catch(err => console.error("Failed to load skills from API", err));
-  }, []);
+export default function Skills({ categories }) {
+  const [active, setActive] = useState(categories[0]?.id);
 
   const current = categories.find((c) => c.id === active) || categories[0];
 
@@ -78,6 +64,7 @@ export default function Skills() {
                 transition={{ duration: 0.45, delay: idx * 0.1 }}
                 whileHover={{ x: 6, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
+                aria-pressed={active === cat.id}
                 onClick={() => setActive(cat.id)}
                 className={`group relative flex items-center gap-4 px-6 py-5 rounded-2xl text-left transition-all duration-300 border ${active === cat.id
                   ? "bg-[#C800DF]/10 border-[#C800DF]/60 text-white shadow-[0_0_30px_rgba(200,0,223,0.15)]"
@@ -115,7 +102,7 @@ export default function Skills() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-8 relative rounded-3xl overflow-hidden border border-white/10 bg-white/5 p-6 md:p-8 flex flex-col justify-center min-h-0 hover:border-white/20 hover:shadow-[0_20px_50px_rgba(200,0,223,0.12)] transition-all duration-300"
+              className="lg:col-span-8 group relative rounded-3xl overflow-hidden border border-white/10 bg-white/5 p-6 md:p-8 flex flex-col justify-center min-h-0 hover:border-white/20 hover:shadow-[0_20px_50px_rgba(200,0,223,0.12)] transition-all duration-300"
             >
               <motion.div
                 className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"

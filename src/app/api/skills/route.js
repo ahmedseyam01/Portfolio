@@ -1,58 +1,31 @@
-import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
+import { adminOnly, jsonError } from "@/lib/api";
+import { readContent, writeContent } from "@/lib/store";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-const dataFilePath = path.join(process.cwd(), 'src', 'data', 'skills.json');
-
-export async function GET() {
-  try {
-    const fileContents = fs.readFileSync(dataFilePath, 'utf8');
-    const skills = JSON.parse(fileContents);
-    return NextResponse.json(skills);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to read skills' }, { status: 500 });
-  }
+async function updateCategory(id, change) {
+  const categories = await readContent("skills");
+  if (!categories.some((c) => c.id === id)) return jsonError("Category not found", 404);
+  const next = categories.map((c) => (c.id === id ? { ...c, skills: change(c.skills) } : c));
+  await writeContent("skills", next);
+  revalidatePath("/");
+  return NextResponse.json({ categories: next });
 }
 
-export async function POST(request) {
-  try {
-    const { id, newSkill } = await request.json();
-    const fileContents = fs.readFileSync(dataFilePath, 'utf8');
-    let categories = JSON.parse(fileContents);
-    
-    const categoryIndex = categories.findIndex(c => c.id === id);
-    if (categoryIndex !== -1 && newSkill) {
-      if (!categories[categoryIndex].skills.includes(newSkill)) {
-          categories[categoryIndex].skills.push(newSkill);
-      }
-    }
-    
-    fs.writeFileSync(dataFilePath, JSON.stringify(categories, null, 2), 'utf8');
-    return NextResponse.json({ message: 'Skill added successfully' }, { status: 201 });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to save skill' }, { status: 500 });
-  }
-}
+export const GET = adminOnly(async () => NextResponse.json(await readContent("skills")), { writes: false });
 
-export async function DELETE(request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    const skill = searchParams.get('skill');
+export const POST = adminOnly(async (request) => {
+  const { id, newSkill } = await request.json();
+  const skill = typeof newSkill === "string" ? newSkill.trim().slice(0, 40) : "";
+  if (!skill) return jsonError("Skill name is required", 400);
+  return updateCategory(id, (skills) => (skills.includes(skill) ? skills : [...skills, skill]));
+});
 
-    const fileContents = fs.readFileSync(dataFilePath, 'utf8');
-    let categories = JSON.parse(fileContents);
-    
-    const categoryIndex = categories.findIndex(c => c.id === id);
-    if (categoryIndex !== -1 && skill) {
-        categories[categoryIndex].skills = categories[categoryIndex].skills.filter(s => s !== skill);
-    }
-    
-    fs.writeFileSync(dataFilePath, JSON.stringify(categories, null, 2), 'utf8');
-    return NextResponse.json({ message: 'Skill deleted successfully' });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete skill' }, { status: 500 });
-  }
-}
+export const DELETE = adminOnly(async (request) => {
+  const params = new URL(request.url).searchParams;
+  const skill = params.get("skill");
+  if (!skill) return jsonError("Skill name is required", 400);
+  return updateCategory(params.get("id"), (skills) => skills.filter((s) => s !== skill));
+});

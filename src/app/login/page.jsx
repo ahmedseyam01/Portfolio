@@ -68,12 +68,14 @@ export default function Login() {
 
           <form onSubmit={handleLogin} className="space-y-5" suppressHydrationWarning>
             <div>
-              <label className="block text-xs font-bold text-[#6b7280] uppercase tracking-widest mb-2 ml-1">Username</label>
+              <label htmlFor="username" className="block text-xs font-bold text-[#9ca3af] uppercase tracking-widest mb-2 ml-1">Username</label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6b7280]" size={18} />
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9ca3af]" size={18} />
                 <input 
                   type="text" 
                   required
+                  id="username"
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-[#C800DF]/50 focus:bg-white/[0.07] transition-all"
@@ -83,12 +85,14 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#6b7280] uppercase tracking-widest mb-2 ml-1">Password</label>
+              <label htmlFor="password" className="block text-xs font-bold text-[#9ca3af] uppercase tracking-widest mb-2 ml-1">Password</label>
               <div className="relative">
-                <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6b7280]" size={18} />
+                <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9ca3af]" size={18} />
                 <input 
                   type="password" 
                   required
+                  id="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-white/[0.03] border border-white/10 rounded-xl py-3.5 pl-12 pr-4 text-white focus:outline-none focus:border-[#C800DF]/50 focus:bg-white/[0.07] transition-all"
@@ -98,7 +102,7 @@ export default function Login() {
             </div>
 
             {error && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">
+              <motion.div role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">
                 {error}
               </motion.div>
             )}

@@ -2,61 +2,44 @@
 
 import { useState, useEffect } from "react";
 import { MessageSquare, Trash2, CheckCircle, Mail, Clock } from "lucide-react";
+import ErrorNote from "@/components/dashboard/ErrorNote";
+import { adminFetch } from "@/components/dashboard/api";
 
 export default function ManageMessages() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const fetchMessages = async () => {
-    console.log("Fetching messages...");
-    setLoading(true);
-    const res = await fetch(`/api/messages?t=${Date.now()}`);
-    const data = await res.json();
-    setMessages(data);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    // eslint-disable-next-line
-    fetchMessages();
-  }, []);
-
+  const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
+  useEffect(() => {
+    adminFetch("/api/messages")
+      .then(setMessages)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
   const handleDelete = async (id) => {
-    // TEMPORARY: Removing confirm to see if it's the blocker
+    if (!confirm("Delete this message? This cannot be undone.")) return;
+    setError("");
+    setDeletingId(id);
     try {
-      setDeletingId(id);
-      console.log(`Attempting to delete message with ID: ${id}`);
-      
-      const res = await fetch(`/api/messages?id=${id}&t=${Date.now()}`, { 
-        method: 'DELETE',
-        cache: 'no-store'
-      });
-      
-      if (res.ok) {
-        // Optimistic update: remove from local state immediately
-        setMessages(prev => prev.filter(m => m.id !== id));
-        console.log("Delete successful");
-      } else {
-        const errorData = await res.json();
-        alert(`Failed to delete: ${errorData.error || 'Unknown error'}`);
-      }
-    } catch (error) {
-      console.error("Error during deletion:", error);
-      alert("An error occurred. Check console.");
+      await adminFetch(`/api/messages?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      setMessages((prev) => prev.filter((m) => m.id !== id));
+    } catch (err) {
+      setError(err.message);
     } finally {
       setDeletingId(null);
     }
   };
 
   const handleMarkAsRead = async (id) => {
-    await fetch('/api/messages', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status: 'read' })
-    });
-    fetchMessages();
+    setError("");
+    try {
+      await adminFetch("/api/messages", { method: "PATCH", body: { id, status: "read" } });
+      setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status: "read" } : m)));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -69,6 +52,8 @@ export default function ManageMessages() {
           <p className="text-[#9ca3af]">Inbox for contact form submissions.</p>
         </div>
       </div>
+
+      <ErrorNote message={error} />
 
       <div className="space-y-4">
         {loading ? (

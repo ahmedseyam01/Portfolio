@@ -15,7 +15,7 @@ export default function Navbar() {
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     // Scroll Spy Logic
-    const sections = ["hero", "about", "skills", "projects", "contact"];
+    const sections = ["hero", "about", "education", "skills", "projects", "contact"];
     const observerOptions = {
       root: null,
       rootMargin: "-20% 0px -70% 0px",
@@ -43,6 +43,7 @@ export default function Navbar() {
 
   const navLinks = [
     { name: "About", href: "#about", id: "about" },
+    { name: "Education", href: "#education", id: "education" },
     { name: "Skills", href: "#skills", id: "skills" },
     { name: "Projects", href: "#projects", id: "projects" },
     { name: "Contact", href: "#contact", id: "contact" },

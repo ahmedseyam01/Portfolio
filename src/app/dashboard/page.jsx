@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { FolderGit2, Code2, MessageSquare, ArrowUpRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import ErrorNote from "@/components/dashboard/ErrorNote";
+import { adminFetch } from "@/components/dashboard/api";
 
 export default function DashboardOverview() {
   const [stats, setStats] = useState({
@@ -14,19 +16,16 @@ export default function DashboardOverview() {
   });
   const [recentMessages, setRecentMessages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [projectsRes, skillsRes, messagesRes] = await Promise.all([
-          fetch('/api/projects'),
-          fetch('/api/skills'),
-          fetch('/api/messages')
+        const [projects, skills, messages] = await Promise.all([
+          adminFetch("/api/projects"),
+          adminFetch("/api/skills"),
+          adminFetch("/api/messages"),
         ]);
-        
-        const projects = await projectsRes.json();
-        const skills = await skillsRes.json();
-        const messages = await messagesRes.json();
 
         const totalSkills = skills.reduce((acc, cat) => acc + cat.skills.length, 0);
         const unread = messages.filter(m => m.status === 'unread').length;
@@ -39,8 +38,8 @@ export default function DashboardOverview() {
         });
 
         setRecentMessages(messages.slice(0, 3));
-      } catch (error) {
-        console.error("Failed to load dashboard data");
+      } catch (err) {
+        setError(err.message);
       } finally {
         setLoading(false);
       }
@@ -63,6 +62,8 @@ export default function DashboardOverview() {
           <p className="text-[#9ca3af]">Welcome back. Here&apos;s your portfolio at a glance.</p>
         </div>
       </div>
+
+      <ErrorNote message={error} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {statCards.map((stat, i) => {
